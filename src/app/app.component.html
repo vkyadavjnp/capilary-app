@@ -128,12 +128,22 @@
         <section class="control-section playback-section">
           <div class="control-title-row">
             <h3>Playback</h3>
-            <span class="status-caption">{{ isRunning() ? (direction() === 'down' ? 'MOVING DOWN' : 'MOVING UP') : 'PAUSED' }}</span>
+            <span class="status-caption">
+              {{ isRunning()
+                ? direction() === 'down' ? 'MOVING DOWN'
+                  : direction() === 'bottom-pause' ? 'PAUSING AT BOTTOM'
+                  : direction() === 'up' ? 'MOVING UP' : 'PAUSING AT TOP'
+                : 'PAUSED' }}
+            </span>
           </div>
           <div class="playback-actions">
             <button class="button button-primary" type="button" (click)="start()" [disabled]="isRunning()">
               <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4.8v10.4a.7.7 0 0 0 1.05.6l8.1-5.2a.7.7 0 0 0 0-1.2l-8.1-5.2A.7.7 0 0 0 7 4.8Z" fill="currentColor"/></svg>
-              {{ isRunning() ? (direction() === 'down' ? 'Moving down' : 'Moving up') : progress() < 1 && progress() > 0 ? 'Resume' : 'Start' }}
+              {{ isRunning()
+                ? direction() === 'down' ? 'Moving down'
+                  : direction() === 'bottom-pause' ? 'Holding at bottom'
+                  : direction() === 'up' ? 'Moving up' : 'Holding'
+                : progress() < 1 && progress() > 0 ? 'Resume' : 'Start' }}
             </button>
             <button class="button button-secondary" type="button" (click)="stop()" [disabled]="!isRunning()">
               <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="5.5" y="5.5" width="9" height="9" rx="1.5" fill="currentColor"/></svg>
@@ -172,6 +182,32 @@
               </div>
               @if (upwardDurationError()) {
                 <p class="duration-error" id="up-duration-error">{{ upwardDurationError() }}</p>
+              }
+            </div>
+            <div class="duration-control">
+              <label for="bottom-pause-duration">Bottom pause duration</label>
+              <div class="duration-input-wrap">
+                <input id="bottom-pause-duration" type="number" min="0.1" step="any" [value]="bottomPauseDurationInput()"
+                  (input)="updateBottomPauseDurationInput($event)" [attr.aria-describedby]="bottomPauseDurationError() ? 'bottom-pause-duration-error' : null"
+                  aria-label="Bottom pause duration in seconds">
+                <span>sec</span>
+                <button class="set-button" type="button" (click)="applyBottomPauseDuration()">Set</button>
+              </div>
+              @if (bottomPauseDurationError()) {
+                <p class="duration-error" id="bottom-pause-duration-error">{{ bottomPauseDurationError() }}</p>
+              }
+            </div>
+            <div class="duration-control top-pause-control">
+              <label for="top-pause-duration">Top pause duration</label>
+              <div class="duration-input-wrap">
+                <input id="top-pause-duration" type="number" min="0.1" step="any" [value]="topPauseDurationInput()"
+                  (input)="updateTopPauseDurationInput($event)" [attr.aria-describedby]="topPauseDurationError() ? 'top-pause-duration-error' : null"
+                  aria-label="Top pause duration in seconds">
+                <span>sec</span>
+                <button class="set-button" type="button" (click)="applyTopPauseDuration()">Set</button>
+              </div>
+              @if (topPauseDurationError()) {
+                <p class="duration-error" id="top-pause-duration-error">{{ topPauseDurationError() }}</p>
               }
             </div>
           </div>

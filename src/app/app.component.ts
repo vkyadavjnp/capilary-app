@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, injec
 
 type Orientation = 'vertical' | 'horizontal';
 type ContentMode = 'liquid' | 'ball';
-type MotionDirection = 'down' | 'up';
+type MotionPhase = 'down' | 'bottom-pause' | 'up' | 'top-pause';
 
 interface ColorPreset {
   readonly name: string;
@@ -19,13 +19,21 @@ interface ColorPreset {
 export class AppComponent {
   readonly isRunning = signal(false);
   readonly progress = signal(1);
-  readonly durationSeconds = signal(10);
-  readonly upwardDurationSeconds = signal(10);
-  readonly durationInput = signal('10');
-  readonly upwardDurationInput = signal('10');
+  readonly durationSeconds = signal(8);
+  readonly bottomPauseDurationSeconds = signal(8);
+  readonly upwardDurationSeconds = signal(8);
+  readonly topPauseDurationSeconds = signal(8);
+  readonly durationInput = signal('8');
+  readonly bottomPauseDurationInput = signal('8');
+  readonly upwardDurationInput = signal('8');
+  readonly topPauseDurationInput = signal('8');
   readonly durationError = signal<string | null>(null);
+  readonly bottomPauseDurationError = signal<string | null>(null);
   readonly upwardDurationError = signal<string | null>(null);
-  readonly direction = signal<MotionDirection>('down');
+  readonly topPauseDurationError = signal<string | null>(null);
+  readonly direction = signal<MotionPhase>('down');
+  readonly bottomPauseElapsed = signal(0);
+  readonly topPauseElapsed = signal(0);
   readonly orientation = signal<Orientation>('vertical');
   readonly contentMode = signal<ContentMode>('liquid');
   readonly contentColor = signal('#3b82f6');
@@ -68,18 +76,39 @@ export class AppComponent {
     if (this.previousFrameTime !== null) {
       const elapsedSeconds = Math.max(0, (timestamp - this.previousFrameTime) / 1000);
       const downDuration = this.durationSeconds();
+      const bottomPauseDuration = this.bottomPauseDurationSeconds();
       const upDuration = this.upwardDurationSeconds();
+      const topPauseDuration = this.topPauseDurationSeconds();
       const currentPhase = this.direction() === 'down'
         ? (1 - this.progress()) * downDuration
-        : downDuration + this.progress() * upDuration;
-      const nextPhase = (currentPhase + elapsedSeconds) % (downDuration + upDuration);
+        : this.direction() === 'bottom-pause'
+          ? downDuration + this.bottomPauseElapsed()
+          : this.direction() === 'up'
+            ? downDuration + bottomPauseDuration + this.progress() * upDuration
+            : downDuration + bottomPauseDuration + upDuration + this.topPauseElapsed();
+      const nextPhase = (currentPhase + elapsedSeconds) %
+        (downDuration + bottomPauseDuration + upDuration + topPauseDuration);
 
       if (nextPhase < downDuration) {
         this.direction.set('down');
         this.progress.set(1 - nextPhase / downDuration);
-      } else {
+        this.bottomPauseElapsed.set(0);
+        this.topPauseElapsed.set(0);
+      } else if (nextPhase < downDuration + bottomPauseDuration) {
+        this.direction.set('bottom-pause');
+        this.progress.set(0);
+        this.bottomPauseElapsed.set(nextPhase - downDuration);
+        this.topPauseElapsed.set(0);
+      } else if (nextPhase < downDuration + bottomPauseDuration + upDuration) {
         this.direction.set('up');
-        this.progress.set((nextPhase - downDuration) / upDuration);
+        this.progress.set((nextPhase - downDuration - bottomPauseDuration) / upDuration);
+        this.bottomPauseElapsed.set(0);
+        this.topPauseElapsed.set(0);
+      } else {
+        this.direction.set('top-pause');
+        this.progress.set(1);
+        this.bottomPauseElapsed.set(0);
+        this.topPauseElapsed.set(nextPhase - downDuration - bottomPauseDuration - upDuration);
       }
     }
 
@@ -114,6 +143,8 @@ export class AppComponent {
     this.stop();
     this.progress.set(1);
     this.direction.set('down');
+    this.bottomPauseElapsed.set(0);
+    this.topPauseElapsed.set(0);
   }
 
   updateDurationInput(event: Event): void {
@@ -141,6 +172,23 @@ export class AppComponent {
     this.durationError.set(null);
   }
 
+  updateBottomPauseDurationInput(event: Event): void {
+    if (!(event.target instanceof HTMLInputElement)) return;
+    this.bottomPauseDurationInput.set(event.target.value);
+    this.bottomPauseDurationError.set(null);
+  }
+
+  applyBottomPauseDuration(): void {
+    const duration = Number(this.bottomPauseDurationInput());
+    if (!Number.isFinite(duration) || duration <= 0) {
+      this.bottomPauseDurationError.set('Enter a duration greater than zero.');
+      return;
+    }
+
+    this.bottomPauseDurationSeconds.set(duration);
+    this.bottomPauseDurationError.set(null);
+  }
+
   updateUpwardDurationInput(event: Event): void {
     if (!(event.target instanceof HTMLInputElement)) return;
     this.upwardDurationInput.set(event.target.value);
@@ -156,6 +204,23 @@ export class AppComponent {
 
     this.upwardDurationSeconds.set(duration);
     this.upwardDurationError.set(null);
+  }
+
+  updateTopPauseDurationInput(event: Event): void {
+    if (!(event.target instanceof HTMLInputElement)) return;
+    this.topPauseDurationInput.set(event.target.value);
+    this.topPauseDurationError.set(null);
+  }
+
+  applyTopPauseDuration(): void {
+    const duration = Number(this.topPauseDurationInput());
+    if (!Number.isFinite(duration) || duration <= 0) {
+      this.topPauseDurationError.set('Enter a duration greater than zero.');
+      return;
+    }
+
+    this.topPauseDurationSeconds.set(duration);
+    this.topPauseDurationError.set(null);
   }
 
   private scheduleFrame(): void {
