@@ -1,0 +1,261 @@
+<main
+  class="app-shell min-h-screen px-4 py-3 text-slate-100 sm:px-6 sm:py-3"
+  [style.--content-color]="contentColor()"
+  [style.--tube-color]="tubeColor()"
+>
+  <div class="mx-auto max-w-7xl">
+    <div class="workspace-grid">
+      <section class="stage-card" aria-label="Test tube simulation">
+        <div class="tube-stage" [class.horizontal-stage]="orientation() === 'horizontal'">
+          @if (orientation() === 'vertical') {
+            <svg class="tube-svg vertical-tube" viewBox="0 55 260 470" preserveAspectRatio="none" role="img"
+              [attr.aria-label]="'Vertical test tube, ' + percentage() + '% remaining'">
+              <defs>
+                <linearGradient id="verticalGlass" x1="0" x2="1">
+                  <stop offset="0" stop-color="var(--tube-color)" stop-opacity=".10"/>
+                  <stop offset=".22" stop-color="white" stop-opacity=".24"/>
+                  <stop offset=".5" stop-color="var(--tube-color)" stop-opacity=".04"/>
+                  <stop offset=".82" stop-color="white" stop-opacity=".15"/>
+                  <stop offset="1" stop-color="var(--tube-color)" stop-opacity=".12"/>
+                </linearGradient>
+                <linearGradient id="verticalFluid" x1="0" x2="1">
+                  <stop offset="0" stop-color="var(--content-color)" stop-opacity=".76"/>
+                  <stop offset=".5" stop-color="var(--content-color)" stop-opacity=".94"/>
+                  <stop offset="1" stop-color="var(--content-color)" stop-opacity=".72"/>
+                </linearGradient>
+                <clipPath id="verticalTubeInterior">
+                  <path d="M80 85H160V440Q160 485 120 495Q80 485 80 440Z"/>
+                </clipPath>
+                <filter id="ballShadow" x="-50%" y="-50%" width="200%" height="200%">
+                  <feGaussianBlur in="SourceAlpha" stdDeviation="3"/>
+                  <feOffset dy="3"/>
+                  <feComponentTransfer><feFuncA type="linear" slope=".24"/></feComponentTransfer>
+                  <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+                </filter>
+              </defs>
+
+              <path class="tube-body" d="M58 75Q58 63 70 63H170Q182 63 182 75V438Q182 495 120 516Q58 495 58 438Z" fill="url(#verticalGlass)" stroke="var(--tube-color)" stroke-opacity=".74" stroke-width="2"/>
+              <path class="tube-inner" d="M80 85H160V440Q160 485 120 495Q80 485 80 440Z" fill="#111827" fill-opacity=".18" stroke="white" stroke-opacity=".23" stroke-width="1.2"/>
+              <g clip-path="url(#verticalTubeInterior)">
+                @if (contentMode() === 'liquid') {
+                  <path [attr.d]="'M80 ' + verticalLiquidTop() + ' H160 V500 H80Z'" fill="url(#verticalFluid)"/>
+                  <path [attr.d]="'M83 ' + (verticalLiquidTop() + 3) + ' H157'" fill="none" stroke="white" stroke-opacity=".54" stroke-width="2"/>
+                  <path [attr.d]="'M91 ' + (verticalLiquidTop() + 16) + 'V465M149 ' + (verticalLiquidTop() + 18) + 'V460'" stroke="white" stroke-opacity=".12" stroke-width="2"/>
+                } @else {
+                  <g [attr.transform]="'translate(120 ' + verticalBallY() + ') rotate(' + ((1 - progress()) * 720) + ')'">
+                    <circle r="17" fill="var(--content-color)" filter="url(#ballShadow)"/>
+                    <circle cx="-5" cy="-5" r="5" fill="white" fill-opacity=".46"/>
+                    <circle r="16" fill="none" stroke="white" stroke-opacity=".36" stroke-width="1.2"/>
+                    <path d="M-11 -11C7 -7 -7 7 11 11" fill="none" stroke="white" stroke-opacity=".28" stroke-width="1.3"/>
+                  </g>
+                }
+              </g>
+              <path class="glass-highlight" d="M69 81V431Q69 468 91 481M171 83V428" fill="none" stroke="white" stroke-opacity=".68" stroke-width="3" stroke-linecap="round"/>
+              <path d="M58 75Q58 63 70 63H170Q182 63 182 75V83H58Z" fill="var(--tube-color)" fill-opacity=".27" stroke="white" stroke-opacity=".74" stroke-width="1.4"/>
+              <path d="M68 73H172" stroke="white" stroke-opacity=".65" stroke-width="2" stroke-linecap="round"/>
+              @for (tick of graduations; track tick.id) {
+                <line [attr.x1]="tick.major ? 162 : 168" [attr.x2]="tick.major ? 185 : 180"
+                  [attr.y1]="100 + tick.id * 29" [attr.y2]="100 + tick.id * 29"
+                  stroke="var(--tube-color)" [attr.stroke-opacity]="tick.major ? .75 : .38"
+                  [attr.stroke-width]="tick.major ? 1.5 : 1"/>
+              }
+              <path d="M90 87H150" stroke="white" stroke-opacity=".4" stroke-width="1"/>
+              <text x="190" y="105" class="scale-label">100</text>
+              <text x="190" y="279" class="scale-label">50</text>
+              <text x="190" y="453" class="scale-label">0</text>
+            </svg>
+          } @else {
+            <svg class="tube-svg horizontal-tube" viewBox="0 0 560 260" role="img"
+              [attr.aria-label]="'Horizontal test tube, ' + percentage() + '% remaining'">
+              <defs>
+                <linearGradient id="horizontalGlass" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0" stop-color="var(--tube-color)" stop-opacity=".12"/>
+                  <stop offset=".25" stop-color="white" stop-opacity=".2"/>
+                  <stop offset=".55" stop-color="var(--tube-color)" stop-opacity=".04"/>
+                  <stop offset="1" stop-color="white" stop-opacity=".16"/>
+                </linearGradient>
+                <linearGradient id="horizontalFluid" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0" stop-color="white" stop-opacity=".3"/>
+                  <stop offset=".22" stop-color="var(--content-color)" stop-opacity=".92"/>
+                  <stop offset="1" stop-color="var(--content-color)" stop-opacity=".7"/>
+                </linearGradient>
+                <clipPath id="horizontalTubeInterior">
+                  <path d="M82 93H454Q490 93 490 130Q490 167 454 167H82Z"/>
+                </clipPath>
+                <filter id="horizontalBallShadow" x="-50%" y="-50%" width="200%" height="200%">
+                  <feGaussianBlur in="SourceAlpha" stdDeviation="3"/>
+                  <feOffset dy="3"/>
+                  <feComponentTransfer><feFuncA type="linear" slope=".24"/></feComponentTransfer>
+                  <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+                </filter>
+              </defs>
+
+              <path d="M68 68H445Q512 68 512 130Q512 192 445 192H68Z" fill="url(#horizontalGlass)" stroke="var(--tube-color)" stroke-opacity=".74" stroke-width="2"/>
+              <path d="M82 93H454Q490 93 490 130Q490 167 454 167H82Z" fill="#111827" fill-opacity=".18" stroke="white" stroke-opacity=".23" stroke-width="1.2"/>
+              <g clip-path="url(#horizontalTubeInterior)">
+                @if (contentMode() === 'liquid') {
+                  <path [attr.d]="'M' + horizontalLiquidStart() + ' 93 V167 H500 V93Z'" fill="url(#horizontalFluid)"/>
+                  <path [attr.d]="'M' + (horizontalLiquidStart() + 3) + ' 96 V164'" fill="none" stroke="white" stroke-opacity=".52" stroke-width="2"/>
+                  <path [attr.d]="'M' + (horizontalLiquidStart() + 18) + ' 102H474M' + (horizontalLiquidStart() + 20) + ' 158H468'" stroke="white" stroke-opacity=".12" stroke-width="2"/>
+                } @else {
+                  <g [attr.transform]="'translate(' + horizontalBallX() + ' 130) rotate(' + ((1 - progress()) * 720) + ')'">
+                    <circle r="17" fill="var(--content-color)" filter="url(#horizontalBallShadow)"/>
+                    <circle cx="-5" cy="-5" r="5" fill="white" fill-opacity=".46"/>
+                    <circle r="16" fill="none" stroke="white" stroke-opacity=".36" stroke-width="1.2"/>
+                    <path d="M-11 -11C7 -7 -7 7 11 11" fill="none" stroke="white" stroke-opacity=".28" stroke-width="1.3"/>
+                  </g>
+                }
+              </g>
+              <path d="M83 77H438Q479 77 489 103M83 183H438Q472 183 485 160" fill="none" stroke="white" stroke-opacity=".66" stroke-width="3" stroke-linecap="round"/>
+              <path d="M68 68H76V192H68Z" fill="var(--tube-color)" fill-opacity=".26" stroke="white" stroke-opacity=".72" stroke-width="1.4"/>
+              <path d="M70 74V186" stroke="white" stroke-opacity=".58" stroke-width="2" stroke-linecap="round"/>
+              @for (tick of graduations; track tick.id) {
+                <line [attr.x1]="96 + tick.id * 29" [attr.x2]="96 + tick.id * 29"
+                  [attr.y1]="tick.major ? 168 : 168" [attr.y2]="tick.major ? 187 : 180"
+                  stroke="var(--tube-color)" [attr.stroke-opacity]="tick.major ? .75 : .38"
+                  [attr.stroke-width]="tick.major ? 1.5 : 1"/>
+              }
+              <text x="91" y="211" class="scale-label">0</text>
+              <text x="265" y="211" class="scale-label">50</text>
+              <text x="438" y="211" class="scale-label">100</text>
+            </svg>
+          }
+        </div>
+
+      </section>
+
+      <aside class="controls-card" aria-label="Simulator settings">
+        <section class="control-section playback-section">
+          <div class="control-title-row">
+            <h3>Playback</h3>
+            <span class="status-caption">{{ isRunning() ? (direction() === 'down' ? 'MOVING DOWN' : 'MOVING UP') : 'PAUSED' }}</span>
+          </div>
+          <div class="playback-actions">
+            <button class="button button-primary" type="button" (click)="start()" [disabled]="isRunning()">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4.8v10.4a.7.7 0 0 0 1.05.6l8.1-5.2a.7.7 0 0 0 0-1.2l-8.1-5.2A.7.7 0 0 0 7 4.8Z" fill="currentColor"/></svg>
+              {{ isRunning() ? (direction() === 'down' ? 'Moving down' : 'Moving up') : progress() < 1 && progress() > 0 ? 'Resume' : 'Start' }}
+            </button>
+            <button class="button button-secondary" type="button" (click)="stop()" [disabled]="!isRunning()">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="5.5" y="5.5" width="9" height="9" rx="1.5" fill="currentColor"/></svg>
+              Stop
+            </button>
+            <button class="button button-icon" type="button" (click)="reset()" aria-label="Reset simulation" title="Reset simulation">
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 9a6 6 0 1 1 1.7 4.2M4 9V4.8M4 9h4.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Reset
+            </button>
+          </div>
+        </section>
+
+        <section class="control-section duration-section" aria-label="Motion duration settings">
+          <div class="duration-grid">
+            <div class="duration-control">
+              <label for="custom-duration">Downward duration</label>
+              <div class="duration-input-wrap">
+                <input id="custom-duration" type="number" min="0.1" step="any" [value]="durationInput()"
+                  (input)="updateDurationInput($event)" [attr.aria-describedby]="durationError() ? 'down-duration-error' : null"
+                  aria-label="Downward duration in seconds">
+                <span>sec</span>
+                <button class="set-button" type="button" (click)="applyDuration()">Set</button>
+              </div>
+              @if (durationError()) {
+                <p class="duration-error" id="down-duration-error">{{ durationError() }}</p>
+              }
+            </div>
+            <div class="duration-control">
+              <label for="upward-duration">Upward duration</label>
+              <div class="duration-input-wrap">
+                <input id="upward-duration" type="number" min="0.1" step="any" [value]="upwardDurationInput()"
+                  (input)="updateUpwardDurationInput($event)" [attr.aria-describedby]="upwardDurationError() ? 'up-duration-error' : null"
+                  aria-label="Upward duration in seconds">
+                <span>sec</span>
+                <button class="set-button" type="button" (click)="applyUpwardDuration()">Set</button>
+              </div>
+              @if (upwardDurationError()) {
+                <p class="duration-error" id="up-duration-error">{{ upwardDurationError() }}</p>
+              }
+            </div>
+          </div>
+        </section>
+
+        <div class="paired-settings">
+          <section class="paired-setting">
+            <div class="control-title-row">
+              <h3>Orientation</h3>
+            </div>
+            <div class="segmented-control" role="group" aria-label="Tube orientation">
+              <button type="button" [class.selected]="orientation() === 'vertical'" [attr.aria-pressed]="orientation() === 'vertical'"
+                (click)="orientation.set('vertical')">
+                <svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M6 3h6v9.5a3 3 0 0 1-6 0V3Z" stroke="currentColor" stroke-width="1.5"/><path d="M6 5h6" stroke="currentColor" stroke-width="1.5"/></svg>
+                Vertical
+              </button>
+              <button type="button" [class.selected]="orientation() === 'horizontal'" [attr.aria-pressed]="orientation() === 'horizontal'"
+                (click)="orientation.set('horizontal')">
+                <svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M3 6h9.5a3 3 0 0 1 0 6H3V6Z" stroke="currentColor" stroke-width="1.5"/><path d="M5 6v6" stroke="currentColor" stroke-width="1.5"/></svg>
+                Horizontal
+              </button>
+            </div>
+          </section>
+
+          <section class="paired-setting">
+            <div class="control-title-row">
+              <h3>Content</h3>
+            </div>
+            <div class="segmented-control content-toggle" role="group" aria-label="Content type">
+              <button type="button" [class.selected]="contentMode() === 'liquid'" [attr.aria-pressed]="contentMode() === 'liquid'"
+                (click)="contentMode.set('liquid')">
+                <svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M9 2.5S4 8 4 11.2a5 5 0 0 0 10 0C14 8 9 2.5 9 2.5Z" stroke="currentColor" stroke-width="1.5"/><path d="M6.6 11.7a2.5 2.5 0 0 0 2.5 2.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+                Liquid
+              </button>
+              <button type="button" [class.selected]="contentMode() === 'ball'" [attr.aria-pressed]="contentMode() === 'ball'"
+                (click)="contentMode.set('ball')">
+                <svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="5.5" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 6.5c2-1.5 4.5-1.1 5.8.2M6 10.5c1.6 1.7 4 2.2 6 1" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+                Small ball
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <section class="control-section color-section">
+          <div class="control-title-row">
+            <h3>Color & material</h3>
+          </div>
+          <div class="color-controls">
+            <div class="color-control">
+              <div class="color-heading">
+                <span class="color-dot content-dot"></span>
+                <label for="content-color">Liquid / ball</label>
+                <span class="hex-value">{{ contentColor() }}</span>
+                <input id="content-color" class="color-picker" type="color" [value]="contentColor()"
+                  (input)="setContentColorFromInput($event)" aria-label="Liquid or ball color">
+              </div>
+              <div class="swatch-row" role="group" aria-label="Liquid and ball color presets">
+                @for (preset of liquidPresets; track preset.value) {
+                  <button type="button" class="swatch" [style.--swatch-color]="preset.value"
+                    [class.active]="contentColor() === preset.value" (click)="contentColor.set(preset.value)"
+                    [attr.aria-label]="preset.name" [attr.aria-pressed]="contentColor() === preset.value"></button>
+                }
+              </div>
+            </div>
+            <div class="color-control glass-color-control">
+              <div class="color-heading">
+                <span class="color-dot glass-dot"></span>
+                <label for="tube-color">Glass tint</label>
+                <span class="hex-value">{{ tubeColor() }}</span>
+                <input id="tube-color" class="color-picker" type="color" [value]="tubeColor()"
+                  (input)="setTubeColorFromInput($event)" aria-label="Test tube glass tint">
+              </div>
+              <div class="swatch-row" role="group" aria-label="Glass color presets">
+                @for (preset of glassPresets; track preset.value) {
+                  <button type="button" class="swatch" [style.--swatch-color]="preset.value"
+                    [class.active]="tubeColor() === preset.value" (click)="tubeColor.set(preset.value)"
+                    [attr.aria-label]="preset.name" [attr.aria-pressed]="tubeColor() === preset.value"></button>
+                }
+              </div>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+  </div>
+</main>
